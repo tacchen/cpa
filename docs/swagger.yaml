@@ -1,0 +1,160 @@
+basePath: /
+definitions:
+  model.Feed:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      last_fetched_at:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+      url:
+        type: string
+    type: object
+  model.News:
+    properties:
+      analysis:
+        $ref: '#/definitions/model.NewsAnalysis'
+      content:
+        type: string
+      created_at:
+        type: string
+      feed:
+        $ref: '#/definitions/model.Feed'
+      feed_id:
+        type: integer
+      id:
+        type: integer
+      link:
+        type: string
+      published_at:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  model.NewsAnalysis:
+    properties:
+      category:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      keywords:
+        description: Stored as JSON string
+        type: string
+      news_id:
+        type: integer
+      sentiment:
+        type: string
+      summary:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a news analysis system server.
+  title: News Analysis System API
+  version: "1.0"
+paths:
+  /api/feeds:
+    get:
+      description: Get a list of all subscribed RSS feeds
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Feed'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List all feeds
+      tags:
+      - feeds
+    post:
+      consumes:
+      - application/json
+      description: Create a new RSS feed subscription
+      parameters:
+      - description: Feed Info
+        in: body
+        name: feed
+        required: true
+        schema:
+          $ref: '#/definitions/model.Feed'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Feed'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new feed
+      tags:
+      - feeds
+  /api/feeds/refresh:
+    post:
+      description: Trigger manual refresh of all RSS feeds
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Refresh feeds
+      tags:
+      - feeds
+  /api/news:
+    get:
+      description: Get a list of news with analysis
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.News'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List news
+      tags:
+      - news
+swagger: "2.0"
